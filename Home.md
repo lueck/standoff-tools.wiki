@@ -66,7 +66,7 @@ INPUT_FILE` to pass an input file named `INPUT_FILE` to standoff.
 standoff -i INPUT_FILE command [LOCAL-OPTIONS]
 ```
 
-See more in [file IO]{file-io}.
+See more in [file IO](file-io).
 
 ## Commands
 
