@@ -609,3 +609,195 @@ standoff -i Trawr-Gesang.xml internalize -c seg --csv-start-end Trawr-Gesang.inv
 <?ASM MV DR7 AR0 ?>
 <!-- epilog -->
 ```
+
+### `equidist`
+
+The `equidist` command generates a certain flavour of plain text:
+equidistant text. Every character originating from text nodes has the
+same offset as in the XML source document.
+
+```{shell}
+standoff -i Trawr-Gesang.xml equidist
+```
+
+This produces
+
+```{txt}
+                                      
+                                                       
+              
+                
+                    
+                   Trawr-Gesant von der noth Christi am Oelberg in dem Garten        
+                    Friedrich Spee         
+                     
+                          
+               1649    
+                           
+                     
+               taken from                                                             
+                      
+                 
+               
+         
+            
+             
+                  Trawr-Gesang von der noth Christi am       lberg in dem Garten       
+                
+                  Bey stiller nacht           zur ersten wacht    
+                  Ein     stimm sich gund      zu klagen.    
+                  Jch nam in acht            waß die doch sagt;    
+                  That hin mit augen schlagen.    
+                 
+              
+             
+          
+      
+                   
+               
+```
+
+This text can be sent to an NLP or NER tool etc. And the character
+offsets, this tool returns, directly references character offsets in
+the XML source document. Thus, they can be feed to the internalizer.
+
+However, we clearly see the limits: What about the character
+reference? What about entity references? And the many spaces may be
+noise to the tagging tool.
+
+**Equidistant text is an introductory device.** Shrinked text (see
+below) is the thing to go with in real world scenarios.
+
+### `shrink`
+
+The `shrink` command produces **shrinked text**. It is similar to
+equidistant text, however
+
+- character references and entity references are evaluated
+
+- tags are shrinked to the empty string or a configurable string
+
+- subtrees can be muted (TODO)
+
+- an offset mapping is generated
+
+We need a config file, which has namespace definitions at
+least. `shrinked.yaml`:
+
+```{yaml}
+default-namespace: "http://www.tei-c.org/ns/1.0"
+prefixes:
+  tei: "http://www.tei-c.org/ns/1.0"
+```
+
+And we have to define a sink for the offset mapping. The `-f FILE` or
+its long form `--offsets FILE` is used to define it.
+
+```{shell}
+standoff -i Trawr-Gesang.xml shrink --config shrink.yaml --offsets /tmp/offsets.dat
+```
+
+This produces the following plain text:
+
+```{txt}
+
+
+   
+      
+         
+            Trawr-Gesant von der noth Christi am Oelberg in dem Garten
+            Friedrich Spee
+         
+         
+            1649
+         
+         
+            taken from 
+         
+      
+   
+   
+      
+         
+            Trawr-Gesang von der noth Christi am Ölberg in dem Garten
+            
+               Bey stiller nacht zur ersten wacht
+               Ein stimm sich gund zu klagen.
+               Jch nam in acht  waß die doch sagt;
+               That hin mit augen schlagen.
+            
+         
+      
+   
+
+
+```
+
+
+#### Replacement strings
+
+We can use the config file to define replacement strings for the
+tags. Different strings for open, close and empty tags can be
+defined. For example, we define a string to replace the empty
+`<caesura>`, and an extra new line after each `<l>`:
+
+```{yaml}
+tags:
+
+  caesura:
+    empty: " || "
+
+  l:
+    close: "\n"
+```
+
+```{shell}
+standoff -i Trawr-Gesang.xml shrink --config shrink.yaml --offsets /tmp/offsets.dat
+```
+
+results in:
+
+```{xml}
+
+
+   
+      
+         
+            Trawr-Gesant von der noth Christi am Oelberg in dem Garten
+            Friedrich Spee
+         
+         
+            1649
+         
+         
+            taken from 
+         
+      
+   
+   
+      
+         
+            Trawr-Gesang von der noth Christi am Ölberg in dem Garten
+            
+               Bey stiller nacht ||  zur ersten wacht
+
+               Ein stimm sich gund zu klagen.
+
+               Jch nam in acht  ||  waß die doch sagt;
+
+               That hin mit augen schlagen.
+
+            
+         
+      
+   
+
+
+```
+
+####
+
+Is there something we can do about the leading spaces in the lines? Is
+there something like `normalize-space()` here?
+
+TODO
