@@ -250,7 +250,7 @@ The result is:
 <!-- epilog -->
 ```
 
-### Annotations exceeding into tags
+#### Annotations exceeding into tags
 
 Annotations may exceed into tags, character references or the
 like. You can not produce non-wellformed XML this way, since
@@ -301,7 +301,7 @@ Is internalized to:
 <!-- epilog -->
 ```
 
-### Annotations exceeding into prolog or 'epilog'
+#### Annotations exceeding into prolog or 'epilog'
 
 There are annotations, that would not result in a well-formed document
 when internalized. Annotating the XML prolog would result in a
@@ -334,7 +334,7 @@ echo $?
 ```
 
 
-### Getting annotation features into XML
+#### Getting annotation features into XML
 
 Wrapping "Christi" into `<seg>` is not really what we want. We rather
 want `<persName>` and we also want to provide a persistent identifier,
@@ -406,7 +406,7 @@ The result is:
 <!-- epilog -->
 ```
 
-### Splitting and Re-Aggregation
+#### Splitting and Re-Aggregation
 
 The `internalize` command splits annotations if they overlap each
 other or the internal markup in the XML source file.
@@ -553,13 +553,59 @@ would make it a bit slower. However, adding it to the codebase would
 be quite simple. If you definitively want double-linked aggregation,
 don't hesitate to write a ticket.
 
-### Wellformed, but invalid
+#### Wellformed, but invalid
 
 Currently, Stand*Off* Tools are not schema-aware. They produce invalid
 markup in certain situations. A common situation is an annotation
 spanning white space text nodes between `pLike` elements.
 
-E.g. we want to annotate the words "zur ersten wacht Jch nam" because
+E.g. we want to annotate the words "zur ersten wacht Ein stimm" because
 the jambus is continued. (We wouldn't annotate metre and cadences in
 real world this way, but a some-how motivated example is needed here.)
 
+`Trawr-Gesang.invalid.csv`
+
+```{csv}
+start,end,metre
+0x2dd,0x310,jc
+```
+
+```{shell}
+standoff -i Trawr-Gesang.xml internalize -c seg --csv-start-end Trawr-Gesang.invalid.csv
+```
+
+
+```{xml}
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0" xml:lang="de">
+   <teiHeader>
+      <fileDesc>
+         <titleStmt>
+            <title>Trawr-Gesant von der noth Christi am Oelberg in dem Garten</title>
+            <author>Friedrich Spee</author>
+         </titleStmt>
+         <publicationStmt>
+            <p>1649</p>
+         </publicationStmt>
+         <sourceDesc>
+            <p>taken from <ptr target="https://de.wikipedia.org/wiki/Z%C3%A4sur"/></p>
+         </sourceDesc>
+      </fileDesc>
+   </teiHeader>
+   <text>
+      <body>
+         <lg>
+            <head>Trawr-Gesang von der noth Christi am &#xd6;lberg in dem Garten</head>
+            <lg>
+               <l>Bey stiller nacht<caesura/> <seg>zur ersten wacht</seg></l><seg>
+               </seg><l><seg>Ein </seg><hi><seg>stimm</seg> sich gund</hi> zu klagen.</l>
+               <l>Jch nam in acht <caesura/> waß die doch sagt;</l>
+               <l>That hin mit augen schlagen.</l>
+            </lg>
+         </lg>
+      </body>
+   </text>
+</TEI>
+<?ASM MV DR7 AR0 ?>
+<!-- epilog -->
+```
