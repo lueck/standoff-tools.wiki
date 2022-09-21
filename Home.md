@@ -81,7 +81,7 @@ We also work on simple [TEI](http://www.tei-c.org) files given in
 In the further chapters, we assume, that we've `cd`ed into this folder.
 
 
-### Internalizer
+### `internalize`
 
 Let's start with the internalizer and hand-crafted annotations.
 
